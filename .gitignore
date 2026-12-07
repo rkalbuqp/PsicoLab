@@ -1,0 +1,22 @@
+# Dependências e build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Ambiente e segredos (nunca versionar)
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# Editores e sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs e cobertura
+*.log
+coverage/

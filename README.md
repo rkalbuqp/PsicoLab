@@ -1,0 +1,83 @@
+# Psi: acompanhamento entre paciente e psicóloga
+
+Aplicativo de acompanhamento clínico e comunicação direta entre paciente e psicóloga, com foco em
+acessibilidade, clareza visual e tipagem rigorosa. Um único código web responsivo atende celular,
+tablet e computador.
+
+| Registro no celular | Quadro de esquemas no computador |
+| --- | --- |
+| <img src="docs/telas/mobile-registro.png" alt="Registro de ansiedade no celular, com opções em chips" width="260"> | <img src="docs/telas/desktop-seta.png" alt="Quadro com caixas ligadas por setas e o painel de edição da seta" width="560"> |
+
+> **Estado:** núcleo funcional. Os dados ficam no navegador (`localStorage`); a conexão com o
+> Supabase é o próximo passo. Não use com dados reais de pacientes nesta versão.
+
+## O que já funciona
+
+- **Registro de ansiedade e crise de pânico:** sintomas físicos, cognitivos e emocionais, o que foi feito
+  para lidar, duração, intensidade e o que foi sentido. Quatro passos curtos, opções de tocar em vez de digitar.
+- **Registro de shutdown e desregulação sensorial:** gatilhos sensoriais e de sobrecarga, sinais prévios,
+  impacto, comunicação durante o episódio, estratégias de recuperação e tempo até voltar ao habitual.
+- **Cadastro com papel** (paciente ou psicólogo). Para psicólogo, CRP obrigatório e validado em formato
+  e em consistência com a UF de atuação.
+- **Linha do tempo de evolução**, com filtro por tipo de evento.
+- **Quadro de esquemas** (estilo Miro): caixas, setas direcionais, layouts prontos, pan/zoom, toque no
+  tablet e atalhos no computador. A interface não cita nenhuma abordagem teórica.
+
+## Como rodar
+
+Requer Node.js 22 ou mais recente.
+
+```bash
+npm install
+npm run dev      # abre em http://localhost:5173
+npm run check    # tipos + lint (sem any) + testes
+npm run build    # gera a versão de produção em dist/
+```
+
+## Stack
+
+React 19, TypeScript 6 em modo estrito, Vite, Tailwind CSS 4, Zod 4, React Hook Form,
+React Flow (`@xyflow/react`), Zustand e lucide-react. Banco planejado: Supabase (Postgres com
+Row-Level Security). Detalhes e justificativas em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
+## Regras de qualidade
+
+- `strict`, `noUncheckedIndexedAccess` e `exactOptionalPropertyTypes` ligados.
+- **Proibido `any`:** o ESLint trata `no-explicit-any` e todas as regras `no-unsafe-*` como erro, e
+  asserções `x as T` não são permitidas (só `as const`).
+- Dados externos entram como `unknown` e só viram tipos do domínio depois de validados por Zod.
+- A integração contínua (`.github/workflows/ci.yml`) roda tipos, lint, testes e build a cada push.
+
+## Estrutura
+
+```text
+src/
+  domain/      tipos + schemas Zod (fonte única da verdade), sem React
+  data/        contratos de repositório + implementação local
+  state/       estado do quadro (Zustand) e mapeamento para o React Flow
+  ui/
+    atoms/     Button, TextInput, TextArea, Label, ToggleChip, FieldMessage, Surface, Heading
+    cells/     FormField, ChipGroup, ChoiceGroup, DurationPicker, IntensityScale, StepIndicator
+    systems/   formulários de registro, cadastro, linha do tempo e o quadro (canvas/)
+    templates/ AppShell, StepFlowTemplate
+    pages/     páginas do paciente e do psicólogo
+supabase/migrations/   esquema Postgres com Row-Level Security
+docs/                  arquitetura e capturas de tela
+```
+
+## Quadro de esquemas: atalhos
+
+- Botões da barra criam caixas; duplo clique no fundo ou a tecla **N** criam uma caixa de texto.
+- Arraste de uma bolinha da borda até outra caixa para criar uma seta.
+- Selecione uma seta para mudar a direção (→, ↔, linha), deixá-la tracejada ou dar um rótulo.
+- **Delete** apaga a seleção; **Ctrl/Cmd+S** salva (o quadro também salva sozinho).
+
+## Privacidade
+
+Este projeto lida com dados sensíveis de saúde (LGPD, art. 11). Nunca versione arquivos `.env`
+ou chaves; use `.env.example` como modelo. O acesso do psicólogo aos dados do paciente depende
+de vínculo aceito pelo paciente e de CRP verificado, e é imposto no banco.
+
+## Licença
+
+Todos os direitos reservados. O código está visível, mas não é licenciado para reutilização sem autorização.

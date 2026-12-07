@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "@xyflow/react/style.css";
+
+/*
+ * Tokens semânticos em tons pastéis. Nada de branco puro (#fff) nem cores
+ * saturadas: o fundo é um off-white quente e o texto um grafite azulado,
+ * com contraste ≥ 7:1 para texto corrido (WCAG AAA).
+ */
+@theme {
+  --font-sans: "Atkinson Hyperlegible", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-canvas: oklch(97% 0.009 80);
+  --color-surface: oklch(98.6% 0.006 80);
+  --color-surface-sunken: oklch(95% 0.01 80);
+  --color-line: oklch(87% 0.012 260);
+  --color-ink: oklch(30% 0.025 265);
+  --color-ink-muted: oklch(46% 0.02 265);
+
+  /* Pastéis: 100 = fundo, 200 = preenchimento, 500 = borda/ícone, 800 = texto sobre o tom */
+  --color-lavanda-100: oklch(95% 0.025 295);
+  --color-lavanda-200: oklch(90% 0.045 295);
+  --color-lavanda-500: oklch(68% 0.08 295);
+  --color-lavanda-800: oklch(36% 0.07 295);
+  --color-salvia-100: oklch(95.5% 0.025 150);
+  --color-salvia-200: oklch(90% 0.045 150);
+  --color-salvia-500: oklch(66% 0.07 150);
+  --color-salvia-800: oklch(35% 0.06 150);
+  --color-pessego-100: oklch(95.5% 0.03 55);
+  --color-pessego-200: oklch(90% 0.055 55);
+  --color-pessego-500: oklch(70% 0.09 55);
+  --color-pessego-800: oklch(38% 0.07 50);
+  --color-ceu-100: oklch(95.5% 0.022 235);
+  --color-ceu-200: oklch(90% 0.04 235);
+  --color-ceu-500: oklch(66% 0.07 235);
+  --color-ceu-800: oklch(36% 0.06 240);
+  --color-rosa-100: oklch(95.5% 0.025 10);
+  --color-rosa-200: oklch(90% 0.045 10);
+  --color-rosa-500: oklch(68% 0.08 10);
+  --color-rosa-800: oklch(38% 0.07 10);
+  --color-manteiga-100: oklch(96.5% 0.035 95);
+  --color-manteiga-200: oklch(92% 0.06 95);
+  --color-manteiga-500: oklch(72% 0.09 90);
+  --color-manteiga-800: oklch(38% 0.06 80);
+
+  /* Papéis semânticos */
+  --color-primary: var(--color-lavanda-200);
+  --color-primary-strong: var(--color-lavanda-500);
+  --color-on-primary: var(--color-lavanda-800);
+  --color-focus: var(--color-ceu-500);
+  --color-danger-bg: var(--color-rosa-100);
+  --color-danger-ink: var(--color-rosa-800);
+  --color-success-bg: var(--color-salvia-100);
+  --color-success-ink: var(--color-salvia-800);
+
+  --radius-soft: 0.875rem;
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: 106.25%; /* 17px: base mais confortável para leitura */
+  -webkit-tap-highlight-color: transparent;
+}
+body { font-family: var(--font-sans); line-height: 1.6; }
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Canvas: alças de conexão maiores no toque (tablet). */
+.react-flow__handle { width: 12px; height: 12px; background: var(--color-surface); border: 2px solid var(--color-ink-muted); }
+@media (pointer: coarse) {
+  .react-flow__handle { width: 22px; height: 22px; }
+}
+.react-flow__edge-text { fill: var(--color-ink); font-size: 13px; }
+.react-flow__edge-textbg { fill: var(--color-surface); }
+.react-flow__attribution { background: transparent; }
+.react-flow__controls { box-shadow: none; border: 1px solid var(--color-line); border-radius: 0.75rem; overflow: hidden; }
+.react-flow__controls-button { background: var(--color-surface); border-bottom-color: var(--color-line); color: var(--color-ink); width: 32px; height: 32px; }
+.react-flow__controls-button:hover { background: var(--color-surface-sunken); }
+.react-flow__minimap { border: 1px solid var(--color-line); border-radius: 0.75rem; overflow: hidden; }

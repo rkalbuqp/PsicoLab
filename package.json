@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Acompanhamento clínico e comunicação entre paciente e psicóloga: registros de ansiedade/pânico, shutdown e sobrecarga sensorial, evolução e quadro visual de esquemas.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=22"

@@ -80,4 +80,4 @@ de vínculo aceito pelo paciente e de CRP verificado, e é imposto no banco.
 
 ## Licença
 
-Todos os direitos reservados. O código está visível, mas não é licenciado para reutilização sem autorização.
+Distribuído sob a [Apache License 2.0](LICENSE). Copyright 2026 Kassia; veja também [NOTICE](NOTICE).

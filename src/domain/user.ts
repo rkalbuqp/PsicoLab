@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { consentDecisionSchema } from './consent';
+import { PATIENT_TERM, PSYCHOLOGIST_TERM } from './consent-texts';
 import { crpErrorMessage, parseCrp, UfSchema, type Crp, type CrpVerificationStatus, type Uf } from './crp';
 import type { IsoDateTime, PatientId, PsychologistId } from './ids';
 
@@ -59,11 +61,12 @@ const SignupBaseSchema = z.object({
   displayName: z.string().trim().min(2, 'Como você gostaria de ser chamado(a)?').max(80),
   email: z.email('E-mail inválido.'),
   password: PasswordSchema,
-  acceptTerms: z.boolean().refine((v) => v, { error: 'É preciso aceitar os termos e a política de privacidade.' }),
 });
 
+/** O aceite do termo faz parte do cadastro: sem as cláusulas destacadas, não há conta. */
 export const PatientSignupSchema = SignupBaseSchema.extend({
   role: z.literal('paciente'),
+  consent: consentDecisionSchema(PATIENT_TERM),
 });
 
 /**
@@ -95,6 +98,7 @@ export const PsychologistSignupSchema = SignupBaseSchema.extend({
   role: z.literal('psicologo'),
   uf: UfSchema,
   crp: CrpFieldSchema,
+  consent: consentDecisionSchema(PSYCHOLOGIST_TERM),
 })
   .refine((value) => parseCrp(value.crp, value.uf).ok, {
     path: ['crp'],

@@ -4,10 +4,16 @@
 insert into auth.users values ('11111111-1111-4111-8111-111111111111'),('33333333-3333-4333-8333-333333333333'),('44444444-4444-4444-8444-444444444444');
 insert into perfis values ('11111111-1111-4111-8111-111111111111','paciente','Pa'),('33333333-3333-4333-8333-333333333333','psicologo','Sa'),('44444444-4444-4444-8444-444444444444','psicologo','Xa');
 insert into psicologos(id,uf,crp_regiao,crp_inscricao,crp_status) values ('33333333-3333-4333-8333-333333333333','SP','06','12345','verificado'),('44444444-4444-4444-8444-444444444444','SP','06','54321','verificado');
+-- Consentimentos vigentes (sem eles, a migração 0003 bloqueia registros e corta o vínculo)
+insert into termo_aceites(usuario_id,publico,tipo,versao,hash_sha256,clausulas,representacao)
+  select u.id, t.publico, 'aceite', t.versao, t.hash_sha256,
+         (select jsonb_object_agg(c->>'id', true) from jsonb_array_elements(t.conteudo->'clauses') c where c->>'acceptance' = 'destacado'), 'proprio'
+  from (values ('11111111-1111-4111-8111-111111111111'::uuid,'paciente'::papel),('33333333-3333-4333-8333-333333333333','psicologo'),('44444444-4444-4444-8444-444444444444','psicologo')) u(id,papel)
+  join termos t on t.publico = u.papel;
 insert into vinculos values ('11111111-1111-4111-8111-111111111111','33333333-3333-4333-8333-333333333333','ativo');
 insert into registros_ansiedade(paciente_id,tipo,iniciado_em,intensidade,dados) values ('11111111-1111-4111-8111-111111111111','panico',now(),7,'{}');
 insert into anotacoes_clinicas(paciente_id,autor_id,tipo,titulo) values ('11111111-1111-4111-8111-111111111111','33333333-3333-4333-8333-333333333333','sessao','privada');
-create role app_user; grant usage on schema public, storage, auth to app_user; grant all on all tables in schema public, storage to app_user; grant execute on all functions in schema public, auth, storage to app_user;
+do $r$ begin create role app_user; exception when duplicate_object then null; end $r$; grant usage on schema public, storage, auth to app_user; grant all on all tables in schema public, storage to app_user; grant execute on all functions in schema public, auth, storage to app_user;
 set role app_user;
 -- Paciente escreve no diário
 set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';

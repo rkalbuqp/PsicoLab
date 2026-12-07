@@ -61,3 +61,36 @@ describe('paciente: nada do lado da psicóloga, exceto caderno e conversa', () =
     expect(can(asPatient, 'ler', { kind: 'caderno_diario', patientId: otherPatient }, linked)).toBe(false);
   });
 });
+
+describe('termo de consentimento', () => {
+  const ownerP = { role: 'paciente', id: patient } as const;
+  const ownerS = { role: 'psicologo', id: psy } as const;
+  const notaP: Resource = { kind: 'termo', part: 'anotacao', owner: ownerP };
+  const aceiteP: Resource = { kind: 'termo', part: 'aceite', owner: ownerP };
+  const notaS: Resource = { kind: 'termo', part: 'anotacao', owner: ownerS };
+  const aceiteS: Resource = { kind: 'termo', part: 'aceite', owner: ownerS };
+
+  it('paciente edita as próprias caixas abertas e nunca altera um aceite', () => {
+    expect(can(asPatient, 'editar', notaP, linked)).toBe(true);
+    expect(can(asPatient, 'criar', aceiteP, linked)).toBe(true);
+    expect(can(asPatient, 'editar', aceiteP, linked)).toBe(false);
+    expect(can(asPatient, 'apagar', aceiteP, linked)).toBe(false);
+  });
+  it('paciente não vê o termo nem as anotações da psicóloga', () => {
+    expect(can(asPatient, 'ler', notaS, linked)).toBe(false);
+    expect(can(asPatient, 'ler', aceiteS, linked)).toBe(false);
+  });
+  it('psicóloga vinculada lê o aceite e as anotações do paciente, sem editar', () => {
+    expect(can(asPsy, 'ler', notaP, linked)).toBe(true);
+    expect(can(asPsy, 'ler', aceiteP, linked)).toBe(true);
+    expect(can(asPsy, 'editar', notaP, linked)).toBe(false);
+  });
+  it('psicóloga sem vínculo ou sem CRP verificado não lê o termo do paciente', () => {
+    expect(can(asOtherPsy, 'ler', notaP, linked)).toBe(false);
+    expect(can(asPendingPsy, 'ler', notaP, linked)).toBe(false);
+  });
+  it('psicóloga com CRP pendente já cuida do próprio termo', () => {
+    expect(can(asPendingPsy, 'editar', notaS, linked)).toBe(true);
+    expect(can(asOtherPsy, 'ler', notaS, linked)).toBe(false);
+  });
+});

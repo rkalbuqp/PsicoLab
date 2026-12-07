@@ -11,6 +11,7 @@ import { newId } from '@/lib/id';
 import { err, ok } from '@/lib/result';
 import type { Repositories } from '../repositories';
 import { getBlob, putBlob } from './blob-store';
+import { createMemoryConsentRepository } from './consent';
 import { readValidated, write } from './local-store';
 
 const ANXIETY_KEY = 'psi.logs.anxiety';
@@ -25,15 +26,17 @@ const RegisteredSchema = z.object({ emails: z.array(z.string()), crps: z.array(z
 
 /** Implementação local para desenvolvimento e demonstração (sem servidor). */
 export function createMemoryRepositories(): Repositories {
+  const consent = createMemoryConsentRepository();
   return {
+    consent,
     auth: {
-      signUp(input) {
+      async signUp(input) {
         const registered = readValidated(USERS_KEY, RegisteredSchema, { emails: [], crps: [] });
-        if (registered.emails.includes(input.email)) return Promise.resolve(err({ kind: 'email_em_uso' }));
+        if (registered.emails.includes(input.email)) return err({ kind: 'email_em_uso' });
         const createdAt = new Date().toISOString();
         let user: User;
         if (input.role === 'psicologo') {
-          if (registered.crps.includes(input.crp.formatted)) return Promise.resolve(err({ kind: 'crp_em_uso' }));
+          if (registered.crps.includes(input.crp.formatted)) return err({ kind: 'crp_em_uso' });
           registered.crps.push(input.crp.formatted);
           user = {
             role: 'psicologo', id: PsychologistIdSchema.parse(newId()), email: input.email,
@@ -47,7 +50,9 @@ export function createMemoryRepositories(): Repositories {
         }
         registered.emails.push(input.email);
         write(USERS_KEY, registered);
-        return Promise.resolve(ok(user));
+        // O aceite nasce junto com a conta: mesma versão e hash do texto exibido no cadastro.
+        await consent.accept(user.role === 'paciente' ? { audience: 'paciente', id: user.id } : { audience: 'psicologo', id: user.id }, input.consent);
+        return ok(user);
       },
     },
     logs: {

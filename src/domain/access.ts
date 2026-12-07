@@ -26,7 +26,20 @@ export type Resource =
   | { readonly kind: 'caderno_publicacao'; readonly patientId: PatientId; readonly psychologistId: PsychologistId }
   | { readonly kind: 'anotacao_clinica'; readonly patientId: PatientId; readonly authorId: PsychologistId }
   | { readonly kind: 'quadro'; readonly ownerId: PsychologistId }
-  | { readonly kind: 'evolucao'; readonly patientId: PatientId };
+  | { readonly kind: 'evolucao'; readonly patientId: PatientId }
+  /**
+   * Termo de consentimento de alguém: o aceite (imutável) ou as caixas abertas.
+   * A psicóloga vinculada lê o aceite e as anotações do paciente; ninguém lê as dela.
+   */
+  | { readonly kind: 'termo'; readonly part: 'aceite' | 'anotacao'; readonly owner: TermOwner };
+
+export type TermOwner =
+  | { readonly role: 'paciente'; readonly id: PatientId }
+  | { readonly role: 'psicologo'; readonly id: PsychologistId };
+
+/** Aceite é só leitura e criação (histórico imutável); anotações o dono edita à vontade. */
+const ownTermAllows = (part: 'aceite' | 'anotacao', action: Action): boolean =>
+  part === 'anotacao' || action === 'ler' || action === 'criar';
 
 /** Consulta de vínculo ativo, injetada (vem do banco ou do repositório). */
 export type ActiveLinkLookup = (patientId: PatientId, psychologistId: PsychologistId) => boolean;
@@ -45,6 +58,8 @@ function patientCan(me: PatientId, action: Action, r: Resource): boolean {
       return r.patientId === me && (action === 'ler' || r.author === 'paciente');
     case 'caderno_publicacao':
       return r.patientId === me && action === 'ler';
+    case 'termo':
+      return r.owner.role === 'paciente' && r.owner.id === me && ownTermAllows(r.part, action);
     case 'anotacao_clinica':
     case 'quadro':
     case 'evolucao':
@@ -58,8 +73,9 @@ function psychologistCan(
   r: Resource,
   isLinked: ActiveLinkLookup,
 ): boolean {
-  // Quadros sem paciente funcionam antes da verificação do CRP.
+  // Quadros sem paciente e o próprio termo funcionam antes da verificação do CRP.
   if (r.kind === 'quadro') return r.ownerId === me.id;
+  if (r.kind === 'termo' && r.owner.role === 'psicologo') return r.owner.id === me.id && ownTermAllows(r.part, action);
   if (me.crpStatus !== 'verificado') return false;
 
   switch (r.kind) {
@@ -74,5 +90,8 @@ function psychologistCan(
       return r.psychologistId === me.id && isLinked(r.patientId, me.id);
     case 'anotacao_clinica':
       return r.authorId === me.id && isLinked(r.patientId, me.id);
+    case 'termo':
+      // Termo do paciente: a psicóloga vinculada só lê.
+      return r.owner.role === 'paciente' && action === 'ler' && isLinked(r.owner.id, me.id);
   }
 }

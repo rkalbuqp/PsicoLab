@@ -1,13 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm, useWatch, type UseFormRegisterReturn } from 'react-hook-form';
+import { emptyDecision } from '@/domain/consent';
+import { PATIENT_TERM, PSYCHOLOGIST_TERM } from '@/domain/consent-texts';
 import { CRP_REGIONS, UFS } from '@/domain/crp';
 import {
   PatientSignupSchema, PsychologistSignupSchema,
   type PatientSignupInput, type PsychologistSignupInput, type Role, type Signup,
 } from '@/domain/user';
-import { Button, FieldMessage, TextInput, ToggleChip } from '../atoms';
+import { Button, FieldMessage, TextInput } from '../atoms';
 import { ChoiceGroup, FormField } from '../cells';
+import { ConsentPanel } from './consent/ConsentPanel';
+import { toConsentErrors } from './consent/errors';
 
 interface SignupFormProps {
   readonly onSubmit: (input: Signup) => Promise<string | null>;
@@ -31,13 +35,13 @@ function PatientSignup({ onSubmit }: SignupFormProps) {
   const { register, handleSubmit, control, formState: { errors, isSubmitting } } =
     useForm<PatientSignupInput, unknown, Signup>({
       resolver: zodResolver(PatientSignupSchema),
-      defaultValues: { role: 'paciente', displayName: '', email: '', password: '', acceptTerms: false },
+      defaultValues: { role: 'paciente', displayName: '', email: '', password: '', consent: emptyDecision(PATIENT_TERM) },
     });
   return (
     <form noValidate className="flex flex-col gap-5" onSubmit={(e) => { void handleSubmit(async (v) => { setServerError(await onSubmit(v)); })(e); }}>
       <CommonFields register={register} errors={errors} />
-      <Controller control={control} name="acceptTerms" render={({ field, fieldState }) => (
-        <TermsField value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+      <Controller control={control} name="consent" render={({ field }) => (
+        <ConsentPanel term={PATIENT_TERM} value={field.value} onChange={field.onChange} errors={toConsentErrors(errors.consent)} />
       )} />
       {serverError !== null && <FieldMessage id="server-err" tone="error">{serverError}</FieldMessage>}
       <Button type="submit" variant="primary" size="lg" disabled={isSubmitting}>Criar conta</Button>
@@ -50,7 +54,7 @@ function PsychologistSignup({ onSubmit }: SignupFormProps) {
   const { register, handleSubmit, control, formState: { errors, isSubmitting } } =
     useForm<PsychologistSignupInput, unknown, Signup>({
       resolver: zodResolver(PsychologistSignupSchema),
-      defaultValues: { role: 'psicologo', displayName: '', email: '', password: '', uf: 'SP', crp: '', acceptTerms: false },
+      defaultValues: { role: 'psicologo', displayName: '', email: '', password: '', uf: 'SP', crp: '', consent: emptyDecision(PSYCHOLOGIST_TERM) },
     });
   const uf = useWatch({ control, name: 'uf' });
   const regionsForUf = Object.entries(CRP_REGIONS).filter(([, ufs]) => ufs.some((u) => u === uf)).map(([r]) => r);
@@ -74,8 +78,8 @@ function PsychologistSignup({ onSubmit }: SignupFormProps) {
       <p className="rounded-xl bg-ceu-100 px-4 py-3 text-sm text-ceu-800">
         Depois do cadastro, o CRP passa por verificação. Enquanto isso, você já pode montar quadros, mas ainda não vê dados de pacientes.
       </p>
-      <Controller control={control} name="acceptTerms" render={({ field, fieldState }) => (
-        <TermsField value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+      <Controller control={control} name="consent" render={({ field }) => (
+        <ConsentPanel term={PSYCHOLOGIST_TERM} value={field.value} onChange={field.onChange} errors={toConsentErrors(errors.consent)} />
       )} />
       {serverError !== null && <FieldMessage id="server-err-p" tone="error">{serverError}</FieldMessage>}
       <Button type="submit" variant="primary" size="lg" disabled={isSubmitting}>Criar conta profissional</Button>
@@ -103,22 +107,5 @@ function CommonFields({ register, errors }: CommonFieldsProps) {
         {({ inputId, describedBy, invalid }) => <TextInput id={inputId} aria-describedby={describedBy} invalid={invalid} type="password" autoComplete="new-password" {...register('password')} />}
       </FormField>
     </>
-  );
-}
-
-/* Aceite dos termos: célula controlada, ligada a cada formulário por <Controller>. */
-interface TermsFieldProps {
-  readonly value: boolean;
-  readonly onChange: (next: boolean) => void;
-  readonly error: string | undefined;
-}
-
-function TermsField({ value, onChange, error }: TermsFieldProps) {
-  return (
-    <div className="flex flex-col gap-2">
-      <ToggleChip role="checkbox" label="Li e aceito os termos e a política de privacidade" pressed={value}
-        onToggle={() => { onChange(!value); }} />
-      {error !== undefined && <FieldMessage id="terms-error" tone="error">{error}</FieldMessage>}
-    </div>
   );
 }

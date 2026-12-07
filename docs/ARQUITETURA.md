@@ -61,6 +61,12 @@ Com vínculo `ativo` e CRP `verificado`, a psicóloga tem acesso total ao que o 
 | mensagens | participantes do vínculo | cada lado, como autor de si mesmo |
 | anotacoes_clinicas | só a psicóloga autora | só a autora, com vínculo ativo |
 | quadros | só a dona | só a dona |
+| termos | qualquer pessoa | ninguém (migração; imutável) |
+| termo_aceites, termo_revogacoes | o titular; psicóloga vinculada (os do paciente) | o titular, só acréscimo |
+| termo_anotacoes (caixas abertas) | o dono; psicóloga vinculada (as do paciente) | o dono |
+| solicitacoes_titular | o titular | o titular cria; a equipe atende |
+
+Consentimento (`supabase/migrations/0003`): o banco confere o hash do texto aceito, as cláusulas destacadas e o papel do usuário. Sem consentimento vigente do paciente, nada novo entra em registros, caderno e mensagens; `vinculo_ativo()` também exige o consentimento vigente dos dois lados. Aceites e revogações não têm chave estrangeira para a conta, para que a prova do consentimento sobreviva à exclusão (LGPD art. 8º, § 2º).
 
 Os anexos ficam num bucket privado do Supabase Storage, no caminho `<paciente>/<entrada>/<arquivo>`. O banco recusa arquivos acima de 25 MB e extensões executáveis (`.exe`, `.sh`, `.html` e outras), a mesma lista do app. `supabase/tests/` traz um roteiro que confere essas regras num Postgres local.
 
@@ -81,6 +87,7 @@ Validação do CRP em três camadas:
 
 ## Próximos passos
 
+1. Revisão jurídica dos termos e preenchimento do controlador e do encarregado de dados.
 1. Conectar o Supabase (repositórios, Auth, Edge Function de cadastro).
 2. Tela de chat com Realtime e anexo de registro como contexto.
 3. Editor de anotações clínicas em blocos.

@@ -19,6 +19,12 @@ tablet e computador.
   impacto, comunicação durante o episódio, estratégias de recuperação e tempo até voltar ao habitual.
 - **Cadastro com papel** (paciente ou psicólogo). Para psicólogo, CRP obrigatório e validado em formato
   e em consistência com a UF de atuação.
+- **Termo de consentimento no cadastro** (um para paciente, outro para psicóloga): resumo em linguagem
+  simples, autorizações destacadas com marcação própria (dados de saúde, acesso da psicóloga, não ser
+  serviço de emergência), texto completo recolhível, autorizações opcionais, aceite por responsável legal
+  e caixas abertas para anotações. Cada aceite guarda versão e hash SHA-256 do texto. Na página
+  **Privacidade** dá para reler o termo, editar as anotações, mudar as opcionais, fazer pedidos de titular
+  (acesso, cópia, correção, exclusão) e revogar. **O texto é um rascunho e precisa de revisão jurídica.**
 - **Caderno compartilhado:** o paciente escreve o diário; a psicóloga publica textos, referências
   bibliográficas e arquivos (PDF, Word, Excel, texto, imagens, apresentações, áudio e outros, até 25 MB
   cada). Imagens aparecem com prévia; executáveis e scripts são recusados.
@@ -34,6 +40,8 @@ tablet e computador.
 | Registros de crise e shutdown, diário, mensagens do paciente | vê e escreve | vê tudo |
 | Publicações no caderno e mensagens da psicóloga | só vê | escreve |
 | Evolução, anotações clínicas e quadros de esquemas | **não vê** | vê e escreve |
+| Aceite e caixas abertas do termo do paciente | vê e escreve | só vê |
+| Aceite e caixas abertas do termo da psicóloga | **não vê** | vê e escreve |
 
 A psicóloga só acessa um paciente com vínculo ativo e CRP verificado. As regras ficam no banco
 (Row-Level Security) e são espelhadas no app em `src/domain/access.ts`, com testes dos dois lados.
@@ -92,7 +100,10 @@ docs/                  arquitetura e capturas de tela
 
 Este projeto lida com dados sensíveis de saúde (LGPD, art. 11). Nunca versione arquivos `.env`
 ou chaves; use `.env.example` como modelo. O acesso do psicólogo aos dados do paciente depende
-de vínculo aceito pelo paciente e de CRP verificado, e é imposto no banco.
+de vínculo aceito pelo paciente, de CRP verificado e do consentimento vigente dos dois lados, e é
+imposto no banco. Revogar o termo pausa novos registros e corta o acesso da psicóloga pelo app.
+Os textos dos termos ficam em `src/domain/consent-texts.ts`; ao mudar um texto, suba a versão e gere
+a migração com `npx jiti scripts/termos-sql.ts` (um teste falha se app e banco divergirem).
 
 ## Licença
 

@@ -6,3 +6,4 @@ export { Surface } from './Surface';
 export { TextArea } from './TextArea';
 export { TextInput } from './TextInput';
 export { ToggleChip } from './ToggleChip';
+export { CheckboxRow } from './CheckboxRow';

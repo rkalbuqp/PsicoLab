@@ -1,4 +1,4 @@
-import { BookHeart, HeartHandshake, LineChart, MessagesSquare, Shapes, UserPlus } from 'lucide-react';
+import { BookHeart, HeartHandshake, LineChart, MessagesSquare, Shapes, ShieldCheck, UserPlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { RepositoriesProvider } from './data/context';
 import { createMemoryRepositories, DEMO_PATIENT_ID, DEMO_PSYCHOLOGIST_ID, isDemoLinked } from './data/memory';
@@ -7,13 +7,14 @@ import { ViewerProvider } from './state/viewer';
 import { ConversationPage } from './ui/pages/ConversationPage';
 import { EvolutionPage } from './ui/pages/EvolutionPage';
 import { NotebookPage } from './ui/pages/NotebookPage';
+import { PrivacyPage } from './ui/pages/PrivacyPage';
 import { PatientLogPage } from './ui/pages/PatientLogPage';
 import { SchemaBuilderPage } from './ui/pages/SchemaBuilderPage';
 import { SignupPage } from './ui/pages/SignupPage';
 import { ChoiceGroup } from './ui/cells';
 import { AppShell, type NavItem } from './ui/templates/AppShell';
 
-type PageKey = 'registrar' | 'caderno' | 'conversa' | 'evolucao' | 'quadro' | 'cadastro';
+type PageKey = 'registrar' | 'caderno' | 'conversa' | 'evolucao' | 'quadro' | 'privacidade' | 'cadastro';
 type Role = Viewer['role'];
 
 /**
@@ -26,6 +27,7 @@ const PAGES: ReadonlyArray<NavItem<PageKey> & { readonly requires: Resource | 'p
   { key: 'conversa', label: 'Conversa', icon: MessagesSquare, requires: { kind: 'mensagem', patientId: DEMO_PATIENT_ID, psychologistId: DEMO_PSYCHOLOGIST_ID, author: 'paciente' } },
   { key: 'evolucao', label: 'Evolução', icon: LineChart, requires: { kind: 'evolucao', patientId: DEMO_PATIENT_ID } },
   { key: 'quadro', label: 'Quadro', icon: Shapes, requires: { kind: 'quadro', ownerId: DEMO_PSYCHOLOGIST_ID } },
+  { key: 'privacidade', label: 'Privacidade', icon: ShieldCheck, requires: 'livre' },
   { key: 'cadastro', label: 'Cadastro', icon: UserPlus, requires: 'livre' },
 ];
 
@@ -73,6 +75,7 @@ export function App() {
           {current === 'conversa' && <ConversationPage />}
           {current === 'evolucao' && <EvolutionPage />}
           {current === 'quadro' && <SchemaBuilderPage />}
+          {current === 'privacidade' && <PrivacyPage />}
           {current === 'cadastro' && <SignupPage />}
         </AppShell>
       </ViewerProvider>

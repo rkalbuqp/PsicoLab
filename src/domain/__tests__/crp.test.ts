@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { parseCrp } from '../crp';
 import { PsychologistSignupSchema, SignupSchema } from '../user';
+import { emptyDecision } from '../consent';
+import { PATIENT_TERM, PSYCHOLOGIST_TERM } from '../consent-texts';
+import { acceptedDecision } from './consent-fixtures';
 
 describe('parseCrp', () => {
   it.each([
@@ -30,30 +33,34 @@ describe('parseCrp', () => {
 });
 
 describe('cadastro', () => {
-  const base = { displayName: 'Ana', email: 'ana@example.com', password: 'senhaforte1', acceptTerms: true };
+  const base = { displayName: 'Ana', email: 'ana@example.com', password: 'senhaforte1' };
+  const patient = { ...base, role: 'paciente', consent: acceptedDecision(PATIENT_TERM) };
+  const psychologist = { ...base, role: 'psicologo', consent: acceptedDecision(PSYCHOLOGIST_TERM) };
 
   it('psicólogo sem CRP é recusado', () => {
-    const r = PsychologistSignupSchema.safeParse({ ...base, role: 'psicologo', uf: 'SP', crp: '' });
+    const r = PsychologistSignupSchema.safeParse({ ...psychologist, uf: 'SP', crp: '' });
     expect(r.success).toBe(false);
   });
   it('psicólogo com CRP válido sai normalizado', () => {
-    const r = SignupSchema.parse({ ...base, role: 'psicologo', uf: 'MG', crp: 'CRP 04/045678' });
+    const r = SignupSchema.parse({ ...psychologist, uf: 'MG', crp: 'CRP 04/045678' });
     expect(r.role === 'psicologo' && r.crp.formatted).toBe('04/45678');
   });
   it('paciente não precisa de CRP', () => {
-    expect(SignupSchema.safeParse({ ...base, role: 'paciente' }).success).toBe(true);
+    expect(SignupSchema.safeParse(patient).success).toBe(true);
   });
-  it('termos não aceitos bloqueiam o cadastro', () => {
-    expect(SignupSchema.safeParse({ ...base, acceptTerms: false, role: 'paciente' }).success).toBe(false);
+  it('termo sem a cláusula de dados sensíveis bloqueia o cadastro', () => {
+    const consent = { ...patient.consent, clauses: { ...patient.consent.clauses, dados_sensiveis: false } };
+    const r = SignupSchema.safeParse({ ...patient, consent });
+    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['consent.clauses.dados_sensiveis']);
   });
 });
 
 describe('cadastro: erros simultâneos', () => {
   it('mostra erro de CRP × UF junto com os outros campos', () => {
     const r = PsychologistSignupSchema.safeParse({
-      role: 'psicologo', displayName: '', email: '', password: '', uf: 'RJ', crp: '06/12345', acceptTerms: false,
+      role: 'psicologo', displayName: '', email: '', password: '', uf: 'RJ', crp: '06/12345', consent: emptyDecision(PSYCHOLOGIST_TERM),
     });
     const paths = r.success ? [] : r.error.issues.map((i) => i.path[0]);
-    expect(paths).toEqual(expect.arrayContaining(['displayName', 'email', 'password', 'acceptTerms', 'crp']));
+    expect(paths).toEqual(expect.arrayContaining(['displayName', 'email', 'password', 'consent', 'crp']));
   });
 });

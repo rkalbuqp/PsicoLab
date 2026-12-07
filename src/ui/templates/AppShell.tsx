@@ -31,14 +31,14 @@ export function AppShell<K extends string>({ items, active, onNavigate, children
         {navHeader !== undefined && <div className="hidden px-4 pb-4 md:block">{navHeader}</div>}
         <ul className="flex justify-around md:flex-col md:gap-1 md:px-3">
           {items.map(({ key, label, icon: Icon }) => (
-            <li key={key}>
+            <li key={key} className="min-w-0 flex-1 md:flex-none">
               <button type="button" aria-current={key === active ? 'page' : undefined} onClick={() => { onNavigate(key); }}
                 className={cn(
-                  'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-3 text-xs md:flex-row md:justify-start md:gap-3 md:text-base',
+                  'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0 text-[0.7rem] tracking-tight md:flex-row md:px-3 md:justify-start md:gap-3 md:text-base',
                   key === active ? 'bg-lavanda-100 font-semibold text-lavanda-800' : 'text-ink-muted hover:bg-surface-sunken',
                 )}>
                 <Icon aria-hidden size={22} />
-                {label}
+                <span className="max-w-full truncate">{label}</span>
               </button>
             </li>
           ))}

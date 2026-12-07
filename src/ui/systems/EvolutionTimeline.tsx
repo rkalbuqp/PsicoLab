@@ -1,4 +1,4 @@
-import { Activity, CloudRain, MessageCircle, NotebookPen } from 'lucide-react';
+import { Activity, CloudRain, Feather, MessageCircle, NotebookPen } from 'lucide-react';
 import { useState } from 'react';
 import { DURATION_RANGE_LABEL, type Duration } from '@/domain/duration';
 import { filterTimeline, type EvolutionEvent, type EvolutionEventType } from '@/domain/evolution';
@@ -12,9 +12,10 @@ const TYPE_META: Record<EvolutionEventType, { label: string; dot: string }> = {
   mensagem: { label: 'Mensagens', dot: 'bg-ceu-500' },
   registro_ansiedade: { label: 'Ansiedade e pânico', dot: 'bg-pessego-500' },
   registro_shutdown: { label: 'Shutdown e sobrecarga', dot: 'bg-lavanda-500' },
-  anotacao: { label: 'Anotações', dot: 'bg-salvia-500' },
+  caderno_diario: { label: 'Diário do caderno', dot: 'bg-salvia-500' },
+  anotacao: { label: 'Minhas anotações', dot: 'bg-manteiga-500' },
 };
-const ALL_TYPES: readonly EvolutionEventType[] = ['registro_ansiedade', 'registro_shutdown', 'mensagem', 'anotacao'];
+const ALL_TYPES: readonly EvolutionEventType[] = ['registro_ansiedade', 'registro_shutdown', 'caderno_diario', 'mensagem', 'anotacao'];
 
 const durationText = (d: Duration): string =>
   d.kind === 'faixa' ? DURATION_RANGE_LABEL[d.range] : d.kind === 'exata' ? `${d.minutes} min` : 'duração não informada';
@@ -58,6 +59,7 @@ function eventKey(e: EvolutionEvent): string {
     case 'mensagem': return e.message.id;
     case 'registro_ansiedade': return e.log.id;
     case 'registro_shutdown': return e.log.id;
+    case 'caderno_diario': return e.entry.id;
     case 'anotacao': return e.note.id;
     default: return assertNever(e);
   }
@@ -92,7 +94,14 @@ function EventBody({ event }: { readonly event: EvolutionEvent }) {
       );
     }
     case 'mensagem':
-      return <p className="flex items-center gap-2"><MessageCircle aria-hidden size={18} />{event.message.body}</p>;
+      return <p className="flex items-center gap-2"><MessageCircle aria-hidden size={18} />{event.message.author === 'paciente' ? 'Paciente' : 'Você'}: {event.message.body}</p>;
+    case 'caderno_diario':
+      return (
+        <>
+          <p className="flex items-center gap-2 font-semibold"><Feather aria-hidden size={18} />{event.entry.title.length > 0 ? event.entry.title : 'Relato no diário'}</p>
+          <p className="line-clamp-3 whitespace-pre-line text-ink-muted">{event.entry.body}</p>
+        </>
+      );
     case 'anotacao':
       return <p className="flex items-center gap-2 font-semibold"><NotebookPen aria-hidden size={18} />{event.note.title}</p>;
     default:

@@ -19,9 +19,25 @@ tablet e computador.
   impacto, comunicação durante o episódio, estratégias de recuperação e tempo até voltar ao habitual.
 - **Cadastro com papel** (paciente ou psicólogo). Para psicólogo, CRP obrigatório e validado em formato
   e em consistência com a UF de atuação.
-- **Linha do tempo de evolução**, com filtro por tipo de evento.
+- **Caderno compartilhado:** o paciente escreve o diário; a psicóloga publica textos, referências
+  bibliográficas e arquivos (PDF, Word, Excel, texto, imagens, apresentações, áudio e outros, até 25 MB
+  cada). Imagens aparecem com prévia; executáveis e scripts são recusados.
+- **Conversa** direta entre paciente e psicóloga.
+- **Linha do tempo de evolução** com tudo o que o paciente relatou (registros, diário, mensagens).
 - **Quadro de esquemas** (estilo Miro): caixas, setas direcionais, layouts prontos, pan/zoom, toque no
   tablet e atalhos no computador. A interface não cita nenhuma abordagem teórica.
+
+## Quem vê o quê
+
+| | Paciente | Psicóloga vinculada |
+| --- | --- | --- |
+| Registros de crise e shutdown, diário, mensagens do paciente | vê e escreve | vê tudo |
+| Publicações no caderno e mensagens da psicóloga | só vê | escreve |
+| Evolução, anotações clínicas e quadros de esquemas | **não vê** | vê e escreve |
+
+A psicóloga só acessa um paciente com vínculo ativo e CRP verificado. As regras ficam no banco
+(Row-Level Security) e são espelhadas no app em `src/domain/access.ts`, com testes dos dois lados.
+Na demonstração, a opção **Ver como** alterna entre as duas contas.
 
 ## Como rodar
 

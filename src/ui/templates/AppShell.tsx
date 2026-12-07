@@ -15,17 +15,20 @@ interface AppShellProps<K extends string> {
   readonly children: ReactNode;
   /** Páginas de canvas ocupam a tela inteira no desktop. */
   readonly fullBleed?: boolean;
+  /** Conteúdo extra no topo da navegação (ex.: troca de papel na demonstração). */
+  readonly navHeader?: ReactNode;
 }
 
 /**
  * Template responsivo: barra inferior no celular/tablet (alcance do polegar),
  * barra lateral no desktop.
  */
-export function AppShell<K extends string>({ items, active, onNavigate, children, fullBleed = false }: AppShellProps<K>) {
+export function AppShell<K extends string>({ items, active, onNavigate, children, fullBleed = false, navHeader }: AppShellProps<K>) {
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <nav aria-label="Principal" className="order-last fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface md:static md:order-first md:w-60 md:border-r md:border-t-0">
-        <p className="hidden px-6 pb-2 pt-6 text-lg font-semibold text-lavanda-800 md:block">Psi</p>
+        <p className="hidden px-6 pb-2 pt-6 text-lg font-semibold text-lavanda-800 md:block">PsicoLab</p>
+        {navHeader !== undefined && <div className="hidden px-4 pb-4 md:block">{navHeader}</div>}
         <ul className="flex justify-around md:flex-col md:gap-1 md:px-3">
           {items.map(({ key, label, icon: Icon }) => (
             <li key={key}>
@@ -41,6 +44,7 @@ export function AppShell<K extends string>({ items, active, onNavigate, children
           ))}
         </ul>
       </nav>
+      {navHeader !== undefined && <div className="border-b border-line bg-surface px-4 py-2 md:hidden">{navHeader}</div>}
       <main className={cn('flex-1 pb-24 md:pb-0', fullBleed ? 'p-3 md:h-dvh md:p-4' : 'p-4 md:p-10')}>{children}</main>
     </div>
   );

@@ -9,7 +9,7 @@ import {
   COGNITIVE_LABEL, COPING_LABEL, EMOTIONAL_LABEL, PHYSICAL_LABEL, SUPPORT_LABEL, toOptions,
 } from '@/domain/labels';
 import { isoToLocalInput, localInputToIso } from '@/lib/datetime';
-import { TextArea, TextInput, ToggleChip } from '../atoms';
+import { TextArea, TextInput } from '../atoms';
 import { ChipGroup, ChoiceGroup, DurationPicker, FormField, IntensityScale } from '../cells';
 import { StepFlowTemplate } from '../templates/StepFlowTemplate';
 
@@ -20,7 +20,7 @@ const STEP_FIELDS: ReadonlyArray<ReadonlyArray<FieldPath<AnxietyLogDraftInput>>>
   ['episodeKind', 'symptoms'],
   ['coping'],
   ['startedAt', 'duration', 'peakIntensity'],
-  ['feltDuring', 'shareWithPsychologist'],
+  ['feltDuring'],
 ];
 
 const defaults = (): AnxietyLogDraftInput => ({
@@ -30,7 +30,6 @@ const defaults = (): AnxietyLogDraftInput => ({
   coping: { strategies: [], effect: 'nao_sei', support: [] },
   duration: { kind: 'nao_sei' },
   peakIntensity: 5,
-  shareWithPsychologist: true,
 });
 
 interface AnxietyLogFormProps {
@@ -133,13 +132,7 @@ export function AnxietyLogForm({ onSubmit }: AnxietyLogFormProps) {
               )}
             </FormField>
           )} />
-          <Controller control={control} name="shareWithPsychologist" render={({ field }) => (
-            <div className="flex flex-col gap-2">
-              <ToggleChip role="checkbox" label="Compartilhar com minha psicóloga" pressed={field.value}
-                onToggle={() => { field.onChange(!field.value); }} />
-              <p className="text-sm text-ink-muted">Se desmarcar, o registro fica só para você.</p>
-            </div>
-          )} />
+          <p className="rounded-xl bg-ceu-100 px-4 py-3 text-sm text-ceu-800">Sua psicóloga verá este registro para acompanhar você.</p>
         </>
       )}
     </StepFlowTemplate>

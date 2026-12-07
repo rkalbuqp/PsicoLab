@@ -37,14 +37,15 @@ export interface AccessibilityPreferences {
   readonly oneStepAtATime: boolean;
 }
 
-/** Vínculo terapêutico: o paciente aceita, e só então o psicólogo vê os dados. */
+/**
+ * Vínculo terapêutico. Com o vínculo ativo, a psicóloga tem acesso total
+ * ao que o paciente registra; o paciente nunca vê o lado da psicóloga.
+ */
 export interface CareLink {
   readonly patientId: PatientId;
   readonly psychologistId: PsychologistId;
   readonly status: 'convite_enviado' | 'ativo' | 'encerrado';
-  readonly sharedScopes: readonly ShareScope[];
 }
-export type ShareScope = 'mensagens' | 'registros_ansiedade' | 'registros_shutdown';
 
 /* ---------------- Cadastro ---------------- */
 

@@ -56,7 +56,6 @@ export const AnxietyLogDraftSchema = z.object({
   peakIntensity: IntensitySchema,
   /** "O que senti durante a crise", com as palavras do paciente. */
   feltDuring: FreeText.optional(),
-  shareWithPsychologist: z.boolean(),
 });
 
 /** Registro persistido (o que vem do banco e entra na linha do tempo). */

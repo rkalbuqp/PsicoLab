@@ -4,3 +4,6 @@ export { DurationPicker } from './DurationPicker';
 export { FormField } from './FormField';
 export { IntensityScale } from './IntensityScale';
 export { StepIndicator } from './StepIndicator';
+export { AttachmentCard } from './AttachmentCard';
+export { AttachmentIcon, attachmentKindLabel } from './AttachmentIcon';
+export { FileDropZone } from './FileDropZone';

@@ -8,7 +8,7 @@ import {
   EARLY_SIGNS, IMPACT_LEVELS, LOAD_TRIGGERS, RECOVERY_STRATEGIES, SENSORY_TRIGGERS, ShutdownLogDraftSchema,
   type ShutdownLogDraft, type ShutdownLogDraftInput,
 } from '@/domain/shutdown-log';
-import { TextArea, ToggleChip } from '../atoms';
+import { TextArea } from '../atoms';
 import { ChipGroup, ChoiceGroup, DurationPicker, FormField } from '../cells';
 import { StepFlowTemplate } from '../templates/StepFlowTemplate';
 
@@ -18,7 +18,7 @@ const STEP_FIELDS: ReadonlyArray<ReadonlyArray<FieldPath<ShutdownLogDraftInput>>
   ['episodeKind', 'triggers'],
   ['earlySigns'],
   ['impact', 'communicationDuring', 'duration'],
-  ['recovery', 'timeToBaseline', 'notes', 'shareWithPsychologist'],
+  ['recovery', 'timeToBaseline', 'notes'],
 ];
 
 const defaults = (): ShutdownLogDraftInput => ({
@@ -31,7 +31,6 @@ const defaults = (): ShutdownLogDraftInput => ({
   duration: { kind: 'nao_sei' },
   recovery: { strategies: [] },
   timeToBaseline: { kind: 'nao_sei' },
-  shareWithPsychologist: true,
 });
 
 interface ShutdownLogFormProps {
@@ -125,9 +124,7 @@ export function ShutdownLogForm({ onSubmit }: ShutdownLogFormProps) {
               )}
             </FormField>
           )} />
-          <Controller control={control} name="shareWithPsychologist" render={({ field }) => (
-            <ToggleChip role="checkbox" label="Compartilhar com minha psicóloga" pressed={field.value} onToggle={() => { field.onChange(!field.value); }} />
-          )} />
+          <p className="rounded-xl bg-ceu-100 px-4 py-3 text-sm text-ceu-800">Sua psicóloga verá este registro para acompanhar você.</p>
         </>
       )}
     </StepFlowTemplate>

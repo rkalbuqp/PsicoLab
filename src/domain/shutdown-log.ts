@@ -48,7 +48,6 @@ export const ShutdownLogDraftSchema = z.object({
   /** Tempo até voltar ao estado habitual (baseline). */
   timeToBaseline: DurationSchema,
   notes: FreeText.optional(),
-  shareWithPsychologist: z.boolean(),
 });
 
 export const ShutdownLogSchema = ShutdownLogDraftSchema.extend({

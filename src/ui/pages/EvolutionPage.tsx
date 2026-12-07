@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { DEMO_PATIENT_ID } from '@/data/memory';
+import { DEMO_PATIENT_ID, DEMO_PSYCHOLOGIST_ID } from '@/data/memory';
 import { useRepositories } from '@/data/context';
 import { buildTimeline, type EvolutionEvent } from '@/domain/evolution';
 import { Heading } from '../atoms';
 import { EvolutionTimeline } from '../systems/EvolutionTimeline';
 
-/** Página do psicólogo: evolução do paciente consolidada numa linha do tempo. */
+/** Página da psicóloga: tudo o que o paciente relatou, numa linha do tempo. */
 export function EvolutionPage() {
   const repos = useRepositories();
   const [events, setEvents] = useState<EvolutionEvent[] | null>(null);
@@ -13,12 +13,13 @@ export function EvolutionPage() {
   useEffect(() => {
     let active = true;
     void Promise.all([
-      repos.messages.list(DEMO_PATIENT_ID),
+      repos.messages.list(DEMO_PATIENT_ID, DEMO_PSYCHOLOGIST_ID),
       repos.logs.listAnxietyLogs(DEMO_PATIENT_ID),
       repos.logs.listShutdownLogs(DEMO_PATIENT_ID),
       repos.notes.list(DEMO_PATIENT_ID),
-    ]).then(([messages, anxietyLogs, shutdownLogs, notes]) => {
-      if (active) setEvents(buildTimeline({ messages, anxietyLogs: anxietyLogs.filter((l) => l.shareWithPsychologist), shutdownLogs: shutdownLogs.filter((l) => l.shareWithPsychologist), notes }));
+      repos.notebook.listDiary(DEMO_PATIENT_ID),
+    ]).then(([messages, anxietyLogs, shutdownLogs, notes, diary]) => {
+      if (active) setEvents(buildTimeline({ messages, anxietyLogs, shutdownLogs, notes, diary }));
     });
     return () => { active = false; };
   }, [repos]);

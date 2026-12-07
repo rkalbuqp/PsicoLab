@@ -1,7 +1,8 @@
 import type { AnxietyLog, AnxietyLogDraft } from '@/domain/anxiety-log';
 import type { ClinicalNote } from '@/domain/clinical-note';
-import type { PatientId } from '@/domain/ids';
+import type { PatientId, PsychologistId } from '@/domain/ids';
 import type { Message } from '@/domain/message';
+import type { DiaryDraft, DiaryEntry, NotebookEntry, Publication, PublicationDraft } from '@/domain/notebook';
 import type { BoardSnapshot } from '@/domain/schema-board';
 import type { ShutdownLog, ShutdownLogDraft } from '@/domain/shutdown-log';
 import type { Signup, User } from '@/domain/user';
@@ -28,7 +29,19 @@ export interface LogRepository {
 }
 
 export interface MessageRepository {
-  list(patientId: PatientId): Promise<Message[]>;
+  list(patientId: PatientId, psychologistId: PsychologistId): Promise<Message[]>;
+  send(input: { patientId: PatientId; psychologistId: PsychologistId; author: Message['author']; body: string }): Promise<Message>;
+}
+
+export interface NotebookRepository {
+  /** Caderno inteiro do paciente (diário + publicações), mais recente primeiro. */
+  list(patientId: PatientId): Promise<NotebookEntry[]>;
+  listDiary(patientId: PatientId): Promise<DiaryEntry[]>;
+  addDiaryEntry(patientId: PatientId, draft: DiaryDraft): Promise<DiaryEntry>;
+  /** Publica com anexos; os arquivos já devem ter passado por `validateFile`. */
+  publish(input: { patientId: PatientId; psychologistId: PsychologistId; draft: PublicationDraft; files: readonly File[] }): Promise<Publication>;
+  /** URL temporária para abrir/baixar um anexo; null se o arquivo não existe mais. */
+  attachmentUrl(storageKey: string): Promise<string | null>;
 }
 
 export interface NoteRepository {
@@ -44,6 +57,7 @@ export interface Repositories {
   readonly auth: AuthRepository;
   readonly logs: LogRepository;
   readonly messages: MessageRepository;
+  readonly notebook: NotebookRepository;
   readonly notes: NoteRepository;
   readonly boards: BoardRepository;
 }

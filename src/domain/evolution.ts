@@ -2,6 +2,7 @@ import type { AnxietyLog } from './anxiety-log';
 import type { ClinicalNote } from './clinical-note';
 import type { IsoDateTime } from './ids';
 import type { Message } from './message';
+import type { DiaryEntry } from './notebook';
 import type { ShutdownLog } from './shutdown-log';
 
 /**
@@ -12,6 +13,7 @@ export type EvolutionEvent =
   | { readonly type: 'mensagem'; readonly at: IsoDateTime; readonly message: Message }
   | { readonly type: 'registro_ansiedade'; readonly at: IsoDateTime; readonly log: AnxietyLog }
   | { readonly type: 'registro_shutdown'; readonly at: IsoDateTime; readonly log: ShutdownLog }
+  | { readonly type: 'caderno_diario'; readonly at: IsoDateTime; readonly entry: DiaryEntry }
   | { readonly type: 'anotacao'; readonly at: IsoDateTime; readonly note: ClinicalNote };
 
 export type EvolutionEventType = EvolutionEvent['type'];
@@ -27,11 +29,13 @@ export function buildTimeline(input: {
   anxietyLogs: readonly AnxietyLog[];
   shutdownLogs: readonly ShutdownLog[];
   notes: readonly ClinicalNote[];
+  diary: readonly DiaryEntry[];
 }): EvolutionEvent[] {
   const events: EvolutionEvent[] = [
     ...input.messages.map((message): EvolutionEvent => ({ type: 'mensagem', at: message.sentAt, message })),
     ...input.anxietyLogs.map((log): EvolutionEvent => ({ type: 'registro_ansiedade', at: log.startedAt, log })),
     ...input.shutdownLogs.map((log): EvolutionEvent => ({ type: 'registro_shutdown', at: log.startedAt, log })),
+    ...input.diary.map((entry): EvolutionEvent => ({ type: 'caderno_diario', at: entry.createdAt, entry })),
     ...input.notes.map((note): EvolutionEvent => ({ type: 'anotacao', at: note.createdAt, note })),
   ];
   return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));

@@ -49,16 +49,20 @@ flowchart TD
 
 ## Permissões e CRP
 
-O psicólogo só lê dados de um paciente quando três condições valem juntas: CRP `verificado`, vínculo `ativo` aceito pelo paciente e escopo compartilhado (mensagens, ansiedade, shutdown). A regra fica no banco, em RLS (`supabase/migrations/0001_nucleo.sql`).
+Com vínculo `ativo` e CRP `verificado`, a psicóloga tem acesso total ao que o paciente relata. O paciente não acessa nada do lado da psicóloga, exceto o que ela publica no caderno compartilhado e as mensagens da conversa. A regra fica no banco, em RLS (`supabase/migrations/`), e é espelhada em `src/domain/access.ts`.
 
 | Tabela | Quem lê | Quem escreve |
 | --- | --- | --- |
 | perfis, psicologos | o próprio usuário | só a função de cadastro e a verificação |
 | vinculos | as duas pontas | paciente aceita ou encerra |
-| registros_ansiedade, registros_shutdown | paciente; psicólogo vinculado, se compartilhado | paciente |
+| registros_ansiedade, registros_shutdown | paciente; psicóloga vinculada (tudo) | paciente |
+| caderno_entradas (diário) | paciente; psicóloga vinculada | paciente (só o próprio) |
+| caderno_entradas (publicações), caderno_anexos, bucket `caderno` | paciente; psicóloga vinculada | só a psicóloga autora |
 | mensagens | participantes do vínculo | cada lado, como autor de si mesmo |
-| anotacoes_clinicas | só o psicólogo autor | só o autor, com vínculo ativo |
-| quadros | só o dono | só o dono |
+| anotacoes_clinicas | só a psicóloga autora | só a autora, com vínculo ativo |
+| quadros | só a dona | só a dona |
+
+Os anexos ficam num bucket privado do Supabase Storage, no caminho `<paciente>/<entrada>/<arquivo>`. O banco recusa arquivos acima de 25 MB e extensões executáveis (`.exe`, `.sh`, `.html` e outras), a mesma lista do app. `supabase/tests/` traz um roteiro que confere essas regras num Postgres local.
 
 Validação do CRP em três camadas:
 
